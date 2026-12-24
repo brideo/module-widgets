@@ -1,0 +1,75 @@
+<?php
+/**
+ * "Brands we stock": a grid of brands linking to each brand's page, or to the store search
+ * for a brand that has none. A brand with a logo shows it as an image (alt text is the brand name);
+ * the rest show the name as text.
+ *
+ * Data comes from the "Homepage: brands" widget (UpturnStudio\Widgets\Block\Widget\Home\Brands): title,
+ * brands (name, as spelt in the manufacturer attribute, and image: url, width and height, or null).
+ * BrandList picks what to show: the widget's image, else the logo in the theme's web/images/brands,
+ * else the name.
+ *
+ * Two columns below sm: at 320px (400% zoom) a third column is narrower than a name such as
+ * "Heatstrip", which overflowed its card and widened the page. wrap-anywhere lets a longer
+ * name break instead, and an odd last brand fills its row. Five columns wait for md and nine for xl
+ * for the same reason.
+ */
+
+declare(strict_types=1);
+
+use Magento\Framework\Escaper;
+use Magento\Framework\View\Element\Template;
+use Hyva\Theme\Model\ViewModelRegistry;
+use IBuys\Brands\ViewModel\BrandLinks;
+use IBuys\Storefront\ViewModel\BrandList;
+use IBuys\Storefront\ViewModel\Search;
+
+/** @var Template $block */
+/** @var Escaper $escaper */
+/** @var ViewModelRegistry $viewModels */
+
+/** @var Search $search */
+$search = $viewModels->require(Search::class);
+/** @var BrandLinks $brandLinks */
+$brandLinks = $viewModels->require(BrandLinks::class, $block);
+
+$brands = $viewModels->require(BrandList::class)->getBrands($block->getData('brands'));
+if (!$brands) {
+    return;
+}
+?>
+<section class="container-x pb-4" aria-labelledby="home-brands-heading">
+    <h2 id="home-brands-heading" class="font-display font-extrabold text-3xl">
+        <?= $escaper->escapeHtml($block->getData('title')) ?>
+    </h2>
+    <ul class="mt-6 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 xl:grid-cols-9 gap-3">
+        <?php foreach ($brands as $brand): ?>
+            <?php
+            $brandUrl = $brandLinks->getUrlByName($brand['name']) ?? $search->getResultUrlFor($brand['name']);
+            ?>
+            <li class="max-sm:last:odd:col-span-2">
+                <a href="<?= $escaper->escapeUrl($brandUrl) ?>"
+                   class="card h-16 px-3 py-2 grid place-items-center font-display font-extrabold text-lg
+                          text-center wrap-anywhere text-ink-700 hover:text-brand-700
+                          focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand-300">
+                    <?php
+                    $logoUrl = $brand['url'];
+                    if ($logoUrl === '' && $brand['logo'] !== '') {
+                        $logoUrl = $block->getViewFileUrl('images/brands/' . $brand['logo']);
+                    }
+                    ?>
+                    <?php if ($logoUrl !== ''): ?>
+                        <img src="<?= $escaper->escapeUrl($logoUrl) ?>"
+                             alt="<?= $escaper->escapeHtmlAttr($brand['name']) ?>"
+                             width="<?= $escaper->escapeHtmlAttr((string) $brand['width']) ?>"
+                             height="<?= $escaper->escapeHtmlAttr((string) $brand['height']) ?>"
+                             loading="lazy" decoding="async"
+                             class="block min-w-0 max-w-full h-auto">
+                    <?php else: ?>
+                        <?= $escaper->escapeHtml($brand['name']) ?>
+                    <?php endif; ?>
+                </a>
+            </li>
+        <?php endforeach; ?>
+    </ul>
+</section>

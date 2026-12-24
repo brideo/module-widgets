@@ -1,0 +1,211 @@
+<?php
+/**
+ * Deal carousel: a scroll-snap row of product cards with previous and next buttons, no autoplay.
+ * Shows only products that are genuinely on special in the deal category, using the shared card.
+ *
+ * Data comes from the "Homepage: deals" widget (UpturnStudio\Widgets\Block\Widget\Home\Deals):
+ * title, subtitle, category_id, limit.
+ *
+ * Department pages set use_current_category instead of category_id (the block is then a
+ * Magento\Catalog\Block\Category\View) and min_deals: with fewer specials than that, the row shows the
+ * department's first products instead, titled "Popular in …". Like the tiles, the row shows on page 1
+ * of the unrefined listing only. They also set ga4_item_list, which pushes one GA4 view_item_list for
+ * the row when it first scrolls into view, and select_item when a card's link is followed. The
+ * homepage sets none of these, so it behaves as before.
+ */
+
+declare(strict_types=1);
+
+use Hyva\Theme\Model\ViewModelRegistry;
+use Hyva\Theme\ViewModel\HyvaCsp;
+use Hyva\Theme\ViewModel\ProductListItem;
+use Hyva\Theme\ViewModel\SvgIcons;
+use IBuys\Storefront\ViewModel\CategoryDeals;
+use IBuys\Storefront\ViewModel\CategoryListing;
+use IBuys\Storefront\ViewModel\DepartmentLanding;
+use Magento\Catalog\Block\Category\View as CategoryView;
+use Magento\Catalog\Block\Product\ReviewRendererInterface;
+use Magento\Framework\Escaper;
+use Magento\Framework\View\Element\Template;
+
+/** @var Template $block */
+/** @var Escaper $escaper */
+/** @var ViewModelRegistry $viewModels */
+/** @var HyvaCsp $hyvaCsp */
+
+/** @var CategoryDeals $deals */
+$deals = $viewModels->require(CategoryDeals::class, $block);
+/** @var ProductListItem $productListItem */
+$productListItem = $viewModels->require(ProductListItem::class);
+/** @var SvgIcons $icons */
+$icons = $viewModels->require(SvgIcons::class);
+
+$limit = (int) ($block->getData('limit') ?: 8);
+$category = $block->getData('use_current_category') && $block instanceof CategoryView
+    ? $block->getCurrentCategory()
+    : null;
+$title = (string) $block->getData('title');
+$subtitle = (string) $block->getData('subtitle');
+$itemList = null;
+if ($category && !$viewModels->require(DepartmentLanding::class)->isLandingView()) {
+    return;
+}
+if ($category && $category->getId()) {
+    $row = $deals->getDealsOrTopProducts((int) $category->getId(), $limit, (int) ($block->getData('min_deals') ?: 1));
+    $products = $row['products'];
+    $categoryName = (string) $category->getName();
+    $title = (string) ($row['on_sale'] ? __('%1 deals', $categoryName) : __('Popular in %1', $categoryName));
+    $subtitle = $row['on_sale'] ? (string) __('On special now, while stock lasts') : '';
+    if ($block->getData('ga4_item_list')) {
+        $itemList = [
+            'id' => ($row['on_sale'] ? 'department_deals_' : 'department_popular_') . (int) $category->getId(),
+            'name' => $title,
+            'category' => $categoryName,
+        ];
+    }
+} else {
+    $products = $deals->getProducts((int) $block->getData('category_id'), $limit, true);
+}
+$renderer = $block->getLayout()->getBlock('product_list_item');
+if (!$products || !$renderer) {
+    return;
+}
+/** @var CategoryListing|null $listing */
+$listing = $itemList ? $viewModels->require(CategoryListing::class) : null;
+$ga4Config = $itemList && $listing ? [
+    'itemListId' => $itemList['id'],
+    'itemListName' => $itemList['name'],
+    'currency' => $listing->getCurrencyCode(),
+] : null;
+?>
+<section class="bg-white py-12" aria-labelledby="home-deals-heading" x-data="initIBuysCarousel"
+    <?php if ($ga4Config): ?>
+         data-ga4-config="<?= $escaper->escapeHtmlAttr(json_encode($ga4Config)) ?>"
+         @click="trackSelect"
+    <?php endif; ?>>
+    <div class="container-x">
+        <div class="flex items-end justify-between gap-4">
+            <div>
+                <h2 id="home-deals-heading" class="font-display font-extrabold text-3xl">
+                    <?= $escaper->escapeHtml($title) ?>
+                </h2>
+                <?php if ($subtitle !== ''): ?>
+                    <p class="text-ink-500 mt-1"><?= $escaper->escapeHtml($subtitle) ?></p>
+                <?php endif; ?>
+            </div>
+            <div class="hidden sm:flex gap-2">
+                <button type="button" class="btn btn-secondary size-11 min-h-11 p-0 px-0"
+                        aria-label="<?= $escaper->escapeHtmlAttr(__('Previous products')) ?>"
+                        aria-controls="home-deals-track"
+                        :disabled="atStart" @click="previous">
+                    <?= $icons->renderHtml('ibuys/chevron-left', 'size-5', 20, 20, ['aria-hidden' => 'true']) ?>
+                </button>
+                <button type="button" class="btn btn-secondary size-11 min-h-11 p-0 px-0"
+                        aria-label="<?= $escaper->escapeHtmlAttr(__('Next products')) ?>"
+                        aria-controls="home-deals-track"
+                        :disabled="atEnd" @click="next">
+                    <?= $icons->renderHtml('ibuys/chevron-right', 'size-5', 20, 20, ['aria-hidden' => 'true']) ?>
+                </button>
+            </div>
+        </div>
+        <ul id="home-deals-track"
+            x-ref="track"
+            @scroll.debounce.100ms="updateEdges"
+            class="mt-6 flex gap-4 overflow-x-auto snap-x snap-mandatory pb-4 [scrollbar-width:thin]">
+            <?php foreach (array_values($products) as $index => $product): ?>
+                <?php $ga4Item = $itemList && $listing ? $listing->getGa4ItemJson($product, $index, $itemList) : ''; ?>
+                <li class="flex shrink-0 w-[240px] sm:w-[260px] snap-start"
+                    <?php if ($ga4Item !== ''): ?>
+                        data-ga4-item="<?= $escaper->escapeHtmlAttr($ga4Item) ?>"
+                    <?php endif; ?>>
+                    <?= /* @noEscape */ $productListItem->getItemHtmlWithRenderer(
+                        $renderer,
+                        $product,
+                        $block,
+                        'grid',
+                        ReviewRendererInterface::SHORT_VIEW,
+                        'category_page_grid',
+                        false
+                    ) ?>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+    </div>
+</section>
+<script>
+    function initIBuysCarousel() {
+        return {
+            atStart: true,
+            atEnd: false,
+            ga4: null,
+            init() {
+                this.$nextTick(() => this.updateEdges());
+                this.ga4 = this.parseJson(this.$root.dataset.ga4Config);
+                if (this.ga4 && 'IntersectionObserver' in window) {
+                    const observer = new IntersectionObserver((entries) => {
+                        if (entries.some((entry) => entry.isIntersecting)) {
+                            observer.disconnect();
+                            const cards = this.$refs.track.querySelectorAll('li[data-ga4-item]');
+                            this.pushEcommerce('view_item_list', this.items(cards));
+                        }
+                    });
+                    observer.observe(this.$root);
+                }
+            },
+            parseJson(value) {
+                try {
+                    return JSON.parse(value || 'null');
+                } catch (error) {
+                    return null;
+                }
+            },
+            items(elements) {
+                return Array.from(elements).map((element) => this.parseJson(element.dataset.ga4Item)).filter(Boolean);
+            },
+            pushEcommerce(eventName, items) {
+                if (!this.ga4 || !items.length) {
+                    return;
+                }
+                window.dataLayer = window.dataLayer || [];
+                window.dataLayer.push({ecommerce: null});
+                window.dataLayer.push({
+                    event: eventName,
+                    ecommerce: {
+                        item_list_id: this.ga4.itemListId,
+                        item_list_name: this.ga4.itemListName,
+                        currency: this.ga4.currency,
+                        items
+                    }
+                });
+            },
+            trackSelect(event) {
+                const target = (event || this.$event).target;
+                const link = target && target.closest ? target.closest('a[href]') : null;
+                const item = link ? link.closest('li[data-ga4-item]') : null;
+                if (item) {
+                    this.pushEcommerce('select_item', this.items([item]));
+                }
+            },
+            step() {
+                return Math.max(this.$refs.track.clientWidth * 0.8, 260);
+            },
+            behaviour() {
+                return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+            },
+            previous() {
+                this.$refs.track.scrollBy({ left: -this.step(), behavior: this.behaviour() });
+            },
+            next() {
+                this.$refs.track.scrollBy({ left: this.step(), behavior: this.behaviour() });
+            },
+            updateEdges() {
+                const track = this.$refs.track;
+                this.atStart = track.scrollLeft <= 1;
+                this.atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 1;
+            }
+        };
+    }
+
+    window.addEventListener('alpine:init', () => Alpine.data('initIBuysCarousel', initIBuysCarousel), { once: true });
+</script>
+<?php $hyvaCsp->registerInlineScript() ?>

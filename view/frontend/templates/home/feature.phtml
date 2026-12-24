@@ -1,0 +1,91 @@
+<?php
+/**
+ * Feature banner: dark panel with campaign copy and three product mini cards from one category.
+ *
+ * Below sm, and from lg to xl where the copy sits beside them, the cards stack with the image beside
+ * the text: three columns there are too narrow for a full name and a price such as A$1,299.00.
+ *
+ * Data comes from the "Homepage: feature" widget (UpturnStudio\Widgets\Block\Widget\Home\Feature):
+ * eyebrow, title, text, cta_label, category_id.
+ */
+
+declare(strict_types=1);
+
+use Hyva\Theme\Model\ViewModelRegistry;
+use IBuys\Storefront\ViewModel\CategoryDeals;
+use IBuys\Storefront\ViewModel\ProductCard;
+use Magento\Framework\Escaper;
+use Magento\Framework\View\Element\Template;
+
+/** @var Template $block */
+/** @var Escaper $escaper */
+/** @var ViewModelRegistry $viewModels */
+
+/** @var CategoryDeals $deals */
+$deals = $viewModels->require(CategoryDeals::class, $block);
+/** @var ProductCard $card */
+$card = $viewModels->require(ProductCard::class);
+
+$categoryId = (int) $block->getData('category_id');
+$products = $deals->getProducts($categoryId, 3);
+$categoryUrl = $deals->getCategoryUrl($categoryId);
+if ($categoryUrl === '') {
+    return;
+}
+?>
+<section class="container-x py-12" aria-labelledby="home-feature-heading">
+    <div class="rounded-[22px] overflow-hidden bg-ink-900 text-white grid lg:grid-cols-2">
+        <div class="p-8 md:p-12 flex flex-col justify-center">
+            <?php if ($block->getData('eyebrow')): ?>
+                <p class="text-deal font-semibold"><?= $escaper->escapeHtml($block->getData('eyebrow')) ?></p>
+            <?php endif; ?>
+            <h2 id="home-feature-heading" class="mt-2 font-display font-extrabold text-[34px] md:text-[44px] leading-[1.05]">
+                <?= $escaper->escapeHtml($block->getData('title')) ?>
+            </h2>
+            <?php if ($block->getData('text')): ?>
+                <p class="mt-4 text-ink-300 max-w-md"><?= $escaper->escapeHtml($block->getData('text')) ?></p>
+            <?php endif; ?>
+            <?php if ($block->getData('cta_label')): ?>
+                <a href="<?= $escaper->escapeUrl($categoryUrl) ?>" class="btn btn-deal mt-7 self-start">
+                    <?= $escaper->escapeHtml($block->getData('cta_label')) ?>
+                </a>
+            <?php endif; ?>
+        </div>
+        <?php if ($products): ?>
+            <ul class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3 gap-3 p-4 md:p-8 bg-white/5">
+                <?php foreach ($products as $product): ?>
+                    <?php
+                    $image = $card->getImage($product);
+                    $price = $card->getPrice($product);
+                    ?>
+                    <li class="flex">
+                        <a href="<?= $escaper->escapeUrl($product->getProductUrl()) ?>"
+                           class="w-full rounded-card bg-white p-3 flex items-center gap-3
+                                  sm:flex-col sm:items-stretch lg:flex-row lg:items-center
+                                  xl:flex-col xl:items-stretch focus-visible:outline-3
+                                  focus-visible:outline-offset-2 focus-visible:outline-brand-300">
+                            <img src="<?= $escaper->escapeUrl($image['url']) ?>"
+                                 alt=""
+                                 width="<?= (int) $image['width'] ?>"
+                                 height="<?= (int) $image['height'] ?>"
+                                 loading="lazy"
+                                 decoding="async"
+                                 class="size-20 shrink-0 object-contain sm:h-36 sm:w-full lg:size-20 xl:h-36 xl:w-full">
+                            <span class="min-w-0 flex flex-col gap-1">
+                                <span class="text-ink-900 text-sm font-semibold">
+                                    <?= $escaper->escapeHtml($card->getCleanName($product)) ?>
+                                </span>
+                                <span class="price">
+                                    <?php if ($price['on_sale']): ?>
+                                        <span class="sr-only"><?= $escaper->escapeHtml(__('Now')) ?></span>
+                                    <?php endif; ?>
+                                    <?= $escaper->escapeHtml($card->formatPrice($price['final'])) ?>
+                                </span>
+                            </span>
+                        </a>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+        <?php endif; ?>
+    </div>
+</section>

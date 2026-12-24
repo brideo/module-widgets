@@ -1,0 +1,64 @@
+<?php
+/**
+ * Two promo cards, each with an image, a short pitch and a link to a category.
+ *
+ * Data comes from the "Homepage: promos" widget (UpturnStudio\Widgets\Block\Widget\Home\Promos):
+ * cards (title, text, cta_label, category_id, image: url, width and height, or null).
+ */
+
+declare(strict_types=1);
+
+use Hyva\Theme\Model\ViewModelRegistry;
+use Hyva\Theme\ViewModel\SvgIcons;
+use IBuys\Storefront\ViewModel\CategoryLinks;
+use Magento\Framework\Escaper;
+use Magento\Framework\View\Element\Template;
+
+/** @var Template $block */
+/** @var Escaper $escaper */
+/** @var ViewModelRegistry $viewModels */
+
+/** @var CategoryLinks $categoryLinks */
+$categoryLinks = $viewModels->require(CategoryLinks::class, $block);
+/** @var SvgIcons $icons */
+$icons = $viewModels->require(SvgIcons::class);
+
+$cards = (array) $block->getData('cards');
+$links = $categoryLinks->getLinks(array_column($cards, 'category_id'));
+if (!$links) {
+    return;
+}
+?>
+<section class="container-x py-12 grid md:grid-cols-2 gap-4" aria-label="<?= $escaper->escapeHtmlAttr(__('More to shop')) ?>">
+    <?php foreach ($cards as $promo): ?>
+        <?php
+        if (!isset($links[(int) $promo['category_id']])) {
+            continue;
+        }
+        ?>
+        <div class="card p-6 flex gap-5 items-center">
+            <?php if ($promo['image']): ?>
+                <img src="<?= $escaper->escapeUrl($promo['image']['url']) ?>"
+                     alt=""
+                     width="<?= (int) $promo['image']['width'] ?>"
+                     height="<?= (int) $promo['image']['height'] ?>"
+                     loading="lazy"
+                     decoding="async"
+                     class="w-28 h-auto shrink-0">
+            <?php endif; ?>
+            <div>
+                <h2 class="font-display font-bold text-xl"><?= $escaper->escapeHtml($promo['title']) ?></h2>
+                <?php if ($promo['text'] !== ''): ?>
+                    <p class="text-ink-500 mt-1"><?= $escaper->escapeHtml($promo['text']) ?></p>
+                <?php endif; ?>
+                <?php if ($promo['cta_label'] !== ''): ?>
+                    <a href="<?= $escaper->escapeUrl($links[(int) $promo['category_id']]['url']) ?>"
+                       class="btn btn-ghost px-0 mt-1">
+                        <?= $escaper->escapeHtml($promo['cta_label']) ?>
+                        <?= $icons->renderHtml('ibuys/chevron-right', 'size-4', 16, 16, ['aria-hidden' => 'true']) ?>
+                    </a>
+                <?php endif; ?>
+            </div>
+        </div>
+    <?php endforeach; ?>
+</section>

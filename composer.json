@@ -1,0 +1,28 @@
+{
+    "name": "upturnstudio/module-widgets",
+    "description": "Admin-editable storefront widgets with image and category choosers",
+    "type": "magento2-module",
+    "license": "proprietary",
+    "homepage": "https://github.com/brideo/module-widgets",
+    "support": {
+        "issues": "https://github.com/brideo/module-widgets/issues",
+        "source": "https://github.com/brideo/module-widgets"
+    },
+    "require": {
+        "php": "~8.3.0||~8.4.0||~8.5.0",
+        "hyva-themes/magento2-theme-module": "^1.5",
+        "ibuys/module-brands": "*",
+        "ibuys/module-storefront": "*",
+        "magento/framework": "*",
+        "magento/module-backend": "*",
+        "magento/module-catalog": "*",
+        "magento/module-cms": "*",
+        "magento/module-store": "*",
+        "magento/module-theme": "*",
+        "magento/module-widget": "*"
+    },
+    "autoload": {
+        "files": ["registration.php"],
+        "psr-4": {"UpturnStudio\\Widgets\\": ""}
+    }
+}

@@ -1,0 +1,123 @@
+<?php
+/**
+ * Homepage hero (design system "Homepage"): seasonal headline, deal badge, two buttons, proof
+ * points and product cut-outs with a "from" price roundel. No slider.
+ *
+ * Every figure comes from the live prices of the deal category's products (CategoryDeals), so the
+ * copy can never promise a price or saving the catalogue does not have. A figure with nothing
+ * behind it is left out.
+ *
+ * Data comes from the "Homepage: hero" widget (UpturnStudio\Widgets\Block\Widget\Home\Hero): badge,
+ * heading_line_1, heading_line_2, intro, deal_category_id, primary_cta (label, category_id),
+ * secondary_cta (label, category_id), images (url, alt, width, height, slot: left|centre|right; the
+ * centre one is the LCP image).
+ */
+
+declare(strict_types=1);
+
+use Hyva\Theme\Model\ViewModelRegistry;
+use Hyva\Theme\ViewModel\SvgIcons;
+use IBuys\Storefront\ViewModel\CategoryDeals;
+use IBuys\Storefront\ViewModel\CategoryLinks;
+use IBuys\Storefront\ViewModel\ProductCard;
+use Magento\Framework\Escaper;
+use Magento\Framework\View\Element\Template;
+
+/** @var Template $block */
+/** @var Escaper $escaper */
+/** @var ViewModelRegistry $viewModels */
+
+/** @var CategoryDeals $deals */
+$deals = $viewModels->require(CategoryDeals::class, $block);
+/** @var CategoryLinks $categoryLinks */
+$categoryLinks = $viewModels->require(CategoryLinks::class, $block);
+/** @var ProductCard $card */
+$card = $viewModels->require(ProductCard::class);
+/** @var SvgIcons $icons */
+$icons = $viewModels->require(SvgIcons::class);
+
+$summary = $deals->getSummary($deals->getProducts((int) $block->getData('deal_category_id'), 24));
+$primary = (array) $block->getData('primary_cta');
+$secondary = (array) $block->getData('secondary_cta');
+$links = $categoryLinks->getLinks([$primary['category_id'] ?? 0, $secondary['category_id'] ?? 0]);
+$primaryUrl = $links[(int) ($primary['category_id'] ?? 0)]['url'] ?? '';
+$secondaryUrl = $links[(int) ($secondary['category_id'] ?? 0)]['url'] ?? '';
+
+$proofPoints = array_filter([
+    $summary['max_saving'] > 0 ? __('Save up to %1', $card->formatPrice($summary['max_saving'])) : null,
+    $summary['on_sale_count'] > 0 ? __('%1 models on sale now', $summary['on_sale_count']) : null,
+]);
+
+$slotClasses = [
+    'left' => ['wrap' => 'left-[4%] bottom-0 w-[38%]', 'img' => 'h-[170px] sm:h-[230px]'],
+    'centre' => ['wrap' => 'left-[34%] bottom-6 w-[34%] z-10', 'img' => 'h-[190px] sm:h-[260px]'],
+    'right' => ['wrap' => 'right-[2%] bottom-0 w-[32%]', 'img' => 'h-[150px] sm:h-[210px]'],
+];
+?>
+<section class="bg-brand-700 text-white overflow-hidden" aria-labelledby="home-hero-heading">
+    <div class="container-x grid lg:grid-cols-[1.05fr_1fr] gap-8 items-center py-10 md:py-16">
+        <div>
+            <?php if ($block->getData('badge')): ?>
+                <span class="badge-deal"><?= $escaper->escapeHtml($block->getData('badge')) ?></span>
+            <?php endif; ?>
+            <h1 id="home-hero-heading" class="mt-4 font-display font-extrabold text-[40px] md:text-[56px] leading-[1.02] tracking-tight">
+                <?= $escaper->escapeHtml($block->getData('heading_line_1')) ?>
+                <?php if ($block->getData('heading_line_2')): ?>
+                    <br><?= $escaper->escapeHtml($block->getData('heading_line_2')) ?>
+                <?php endif; ?>
+            </h1>
+            <?php if ($block->getData('intro')): ?>
+                <p class="mt-4 text-lg text-brand-100 max-w-md">
+                    <?= $escaper->escapeHtml($block->getData('intro')) ?>
+                </p>
+            <?php endif; ?>
+            <div class="mt-7 flex flex-wrap gap-3">
+                <?php if ($primaryUrl !== ''): ?>
+                    <a href="<?= $escaper->escapeUrl($primaryUrl) ?>" class="btn btn-deal">
+                        <?= $escaper->escapeHtml($primary['label'] ?? '') ?>
+                    </a>
+                <?php endif; ?>
+                <?php if ($secondaryUrl !== ''): ?>
+                    <a href="<?= $escaper->escapeUrl($secondaryUrl) ?>"
+                       class="btn [--btn-bg:rgb(255_255_255/0.1)] [--btn-color:var(--color-white)] [--btn-stroke:rgb(255_255_255/0.3)] [--btn-hover-bg:rgb(255_255_255/0.2)]">
+                        <?= $escaper->escapeHtml($secondary['label'] ?? '') ?>
+                    </a>
+                <?php endif; ?>
+            </div>
+            <?php if ($proofPoints): ?>
+                <ul class="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-brand-100">
+                    <?php foreach ($proofPoints as $proofPoint): ?>
+                        <li class="flex items-center gap-2">
+                            <?= $icons->renderHtml('ibuys/check', 'size-4 text-deal', 16, 16, ['aria-hidden' => 'true']) ?>
+                            <?= $escaper->escapeHtml($proofPoint) ?>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+            <?php endif; ?>
+        </div>
+
+        <div class="relative h-[300px] sm:h-[380px]">
+            <div class="absolute inset-0 m-auto size-[300px] sm:size-[380px] rounded-full bg-brand-600" aria-hidden="true"></div>
+            <?php foreach ((array) $block->getData('images') as $image): ?>
+                <?php
+                $slot = $slotClasses[$image['slot'] ?? 'left'] ?? $slotClasses['left'];
+                $isLcp = ($image['slot'] ?? '') === 'centre';
+                ?>
+                <div class="absolute <?= $escaper->escapeHtmlAttr($slot['wrap']) ?> rounded-card bg-white p-4 shadow-pop">
+                    <img src="<?= $escaper->escapeUrl($image['url']) ?>"
+                         alt="<?= $escaper->escapeHtmlAttr($image['alt'] ?? '') ?>"
+                         width="<?= (int) ($image['width'] ?? 0) ?>"
+                         height="<?= (int) ($image['height'] ?? 0) ?>"
+                         <?php if ($isLcp): ?>fetchpriority="high"<?php else: ?>loading="lazy"<?php endif; ?>
+                         decoding="async"
+                         class="mx-auto w-auto <?= $escaper->escapeHtmlAttr($slot['img']) ?> object-contain">
+                </div>
+            <?php endforeach; ?>
+            <?php if ($summary['from_price'] !== null): ?>
+                <p class="absolute right-[6%] top-2 z-20 size-24 rounded-full bg-deal text-ink-900 grid place-items-center text-center font-display font-extrabold leading-none rotate-6">
+                    <span><span class="text-xs block font-bold"><?= $escaper->escapeHtml(__('from')) ?></span><?= $escaper->escapeHtml($card->formatPrice($summary['from_price'])) ?></span>
+                </p>
+            <?php endif; ?>
+        </div>
+    </div>
+</section>

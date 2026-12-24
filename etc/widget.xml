@@ -1,0 +1,593 @@
+<?xml version="1.0"?>
+<widgets xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Widget:etc/widget.xsd">
+    <widget id="upturnstudio_home_hero" class="UpturnStudio\Widgets\Block\Widget\Home\Hero">
+        <label translate="true">Homepage: hero</label>
+        <description translate="true">Headline, two buttons and three product images</description>
+        <parameters>
+            <parameter name="template" xsi:type="select" required="true" visible="true" sort_order="10">
+                <label translate="true">Template</label>
+                <options>
+                    <option name="default" value="UpturnStudio_Widgets::home/hero.phtml" selected="true">
+                        <label translate="true">Homepage hero</label>
+                    </option>
+                </options>
+            </parameter>
+            <parameter name="badge" xsi:type="text" required="false" visible="true" sort_order="20">
+                <label translate="true">Badge</label>
+            </parameter>
+            <parameter name="heading_line_1" xsi:type="text" required="true" visible="true" sort_order="30">
+                <label translate="true">Heading line 1</label>
+            </parameter>
+            <parameter name="heading_line_2" xsi:type="text" required="false" visible="true" sort_order="40">
+                <label translate="true">Heading line 2</label>
+            </parameter>
+            <parameter name="intro" xsi:type="text" required="false" visible="true" sort_order="50">
+                <label translate="true">Intro</label>
+            </parameter>
+            <parameter name="deal_category" xsi:type="block" required="true" visible="true" sort_order="60">
+                <label translate="true">Deal category</label>
+                <description translate="true">Its live prices supply the savings and the from price</description>
+                <block class="Magento\Catalog\Block\Adminhtml\Category\Widget\Chooser">
+                    <data>
+                        <item name="button" xsi:type="array">
+                            <item name="open" xsi:type="string" translate="true">Select Category...</item>
+                        </item>
+                    </data>
+                </block>
+            </parameter>
+            <parameter name="primary_label" xsi:type="text" required="true" visible="true" sort_order="70">
+                <label translate="true">Main button text</label>
+            </parameter>
+            <parameter name="primary_category" xsi:type="block" required="true" visible="true" sort_order="80">
+                <label translate="true">Main button category</label>
+                <block class="Magento\Catalog\Block\Adminhtml\Category\Widget\Chooser">
+                    <data>
+                        <item name="button" xsi:type="array">
+                            <item name="open" xsi:type="string" translate="true">Select Category...</item>
+                        </item>
+                    </data>
+                </block>
+            </parameter>
+            <parameter name="secondary_label" xsi:type="text" required="false" visible="true" sort_order="90">
+                <label translate="true">Second button text</label>
+                <description translate="true">Leave empty to hide the button</description>
+            </parameter>
+            <parameter name="secondary_category" xsi:type="block" required="false" visible="true" sort_order="100">
+                <label translate="true">Second button category</label>
+                <block class="UpturnStudio\Widgets\Block\Adminhtml\Widget\CategoryChooser">
+                    <data>
+                        <item name="button" xsi:type="array">
+                            <item name="open" xsi:type="string" translate="true">Select Category...</item>
+                        </item>
+                    </data>
+                </block>
+            </parameter>
+            <parameter name="image_left" xsi:type="block" required="false" visible="true" sort_order="110">
+                <label translate="true">Left image</label>
+                <block class="UpturnStudio\Widgets\Block\Adminhtml\Widget\ImageChooser">
+                    <data>
+                        <item name="button" xsi:type="array">
+                            <item name="open" xsi:type="string" translate="true">Select Image...</item>
+                        </item>
+                    </data>
+                </block>
+            </parameter>
+            <parameter name="image_left_alt" xsi:type="text" required="false" visible="true" sort_order="120">
+                <label translate="true">Left image alt text</label>
+            </parameter>
+            <parameter name="image_centre" xsi:type="block" required="true" visible="true" sort_order="130">
+                <label translate="true">Centre image</label>
+                <description translate="true">WebP, about 500px high, under 60 KB</description>
+                <block class="UpturnStudio\Widgets\Block\Adminhtml\Widget\ImageChooser">
+                    <data>
+                        <item name="button" xsi:type="array">
+                            <item name="open" xsi:type="string" translate="true">Select Image...</item>
+                        </item>
+                    </data>
+                </block>
+            </parameter>
+            <parameter name="image_centre_alt" xsi:type="text" required="true" visible="true" sort_order="140">
+                <label translate="true">Centre image alt text</label>
+            </parameter>
+            <parameter name="image_right" xsi:type="block" required="false" visible="true" sort_order="150">
+                <label translate="true">Right image</label>
+                <block class="UpturnStudio\Widgets\Block\Adminhtml\Widget\ImageChooser">
+                    <data>
+                        <item name="button" xsi:type="array">
+                            <item name="open" xsi:type="string" translate="true">Select Image...</item>
+                        </item>
+                    </data>
+                </block>
+            </parameter>
+            <parameter name="image_right_alt" xsi:type="text" required="false" visible="true" sort_order="160">
+                <label translate="true">Right image alt text</label>
+            </parameter>
+        </parameters>
+        <containers>
+            <container name="ibuys.home.slot.hero">
+                <template name="default" value="default"/>
+            </container>
+        </containers>
+    </widget>
+    <widget id="upturnstudio_home_departments" class="UpturnStudio\Widgets\Block\Widget\Home\Departments">
+        <label translate="true">Homepage: departments</label>
+        <description translate="true">Five department tiles and a list of more departments</description>
+        <parameters>
+            <parameter name="template" xsi:type="select" required="true" visible="true" sort_order="10">
+                <label translate="true">Template</label>
+                <options>
+                    <option name="default" value="UpturnStudio_Widgets::home/departments.phtml" selected="true">
+                        <label translate="true">Homepage departments</label>
+                    </option>
+                </options>
+            </parameter>
+            <parameter name="title" xsi:type="text" required="true" visible="true" sort_order="20">
+                <label translate="true">Heading</label>
+            </parameter>
+            <parameter name="tile_1_category" xsi:type="block" required="false" visible="true" sort_order="30">
+                <label translate="true">Tile 1 category</label>
+                <description translate="true">Gives the name and link. Empty hides the tile</description>
+                <block class="UpturnStudio\Widgets\Block\Adminhtml\Widget\CategoryChooser">
+                    <data>
+                        <item name="button" xsi:type="array">
+                            <item name="open" xsi:type="string" translate="true">Select Category...</item>
+                        </item>
+                    </data>
+                </block>
+            </parameter>
+            <parameter name="tile_1_image" xsi:type="block" required="false" visible="true" sort_order="40">
+                <label translate="true">Tile 1 image</label>
+                <description translate="true">WebP, about 260px on the longest side, under 30 KB</description>
+                <block class="UpturnStudio\Widgets\Block\Adminhtml\Widget\ImageChooser">
+                    <data>
+                        <item name="button" xsi:type="array">
+                            <item name="open" xsi:type="string" translate="true">Select Image...</item>
+                        </item>
+                    </data>
+                </block>
+            </parameter>
+            <parameter name="tile_1_blurb" xsi:type="text" required="false" visible="true" sort_order="50">
+                <label translate="true">Tile 1 text</label>
+            </parameter>
+            <parameter name="tile_2_category" xsi:type="block" required="false" visible="true" sort_order="60">
+                <label translate="true">Tile 2 category</label>
+                <block class="UpturnStudio\Widgets\Block\Adminhtml\Widget\CategoryChooser">
+                    <data>
+                        <item name="button" xsi:type="array">
+                            <item name="open" xsi:type="string" translate="true">Select Category...</item>
+                        </item>
+                    </data>
+                </block>
+            </parameter>
+            <parameter name="tile_2_image" xsi:type="block" required="false" visible="true" sort_order="70">
+                <label translate="true">Tile 2 image</label>
+                <block class="UpturnStudio\Widgets\Block\Adminhtml\Widget\ImageChooser">
+                    <data>
+                        <item name="button" xsi:type="array">
+                            <item name="open" xsi:type="string" translate="true">Select Image...</item>
+                        </item>
+                    </data>
+                </block>
+            </parameter>
+            <parameter name="tile_2_blurb" xsi:type="text" required="false" visible="true" sort_order="80">
+                <label translate="true">Tile 2 text</label>
+            </parameter>
+            <parameter name="tile_3_category" xsi:type="block" required="false" visible="true" sort_order="90">
+                <label translate="true">Tile 3 category</label>
+                <block class="UpturnStudio\Widgets\Block\Adminhtml\Widget\CategoryChooser">
+                    <data>
+                        <item name="button" xsi:type="array">
+                            <item name="open" xsi:type="string" translate="true">Select Category...</item>
+                        </item>
+                    </data>
+                </block>
+            </parameter>
+            <parameter name="tile_3_image" xsi:type="block" required="false" visible="true" sort_order="100">
+                <label translate="true">Tile 3 image</label>
+                <block class="UpturnStudio\Widgets\Block\Adminhtml\Widget\ImageChooser">
+                    <data>
+                        <item name="button" xsi:type="array">
+                            <item name="open" xsi:type="string" translate="true">Select Image...</item>
+                        </item>
+                    </data>
+                </block>
+            </parameter>
+            <parameter name="tile_3_blurb" xsi:type="text" required="false" visible="true" sort_order="110">
+                <label translate="true">Tile 3 text</label>
+            </parameter>
+            <parameter name="tile_4_category" xsi:type="block" required="false" visible="true" sort_order="120">
+                <label translate="true">Tile 4 category</label>
+                <block class="UpturnStudio\Widgets\Block\Adminhtml\Widget\CategoryChooser">
+                    <data>
+                        <item name="button" xsi:type="array">
+                            <item name="open" xsi:type="string" translate="true">Select Category...</item>
+                        </item>
+                    </data>
+                </block>
+            </parameter>
+            <parameter name="tile_4_image" xsi:type="block" required="false" visible="true" sort_order="130">
+                <label translate="true">Tile 4 image</label>
+                <block class="UpturnStudio\Widgets\Block\Adminhtml\Widget\ImageChooser">
+                    <data>
+                        <item name="button" xsi:type="array">
+                            <item name="open" xsi:type="string" translate="true">Select Image...</item>
+                        </item>
+                    </data>
+                </block>
+            </parameter>
+            <parameter name="tile_4_blurb" xsi:type="text" required="false" visible="true" sort_order="140">
+                <label translate="true">Tile 4 text</label>
+            </parameter>
+            <parameter name="tile_5_category" xsi:type="block" required="false" visible="true" sort_order="150">
+                <label translate="true">Tile 5 category</label>
+                <block class="UpturnStudio\Widgets\Block\Adminhtml\Widget\CategoryChooser">
+                    <data>
+                        <item name="button" xsi:type="array">
+                            <item name="open" xsi:type="string" translate="true">Select Category...</item>
+                        </item>
+                    </data>
+                </block>
+            </parameter>
+            <parameter name="tile_5_image" xsi:type="block" required="false" visible="true" sort_order="160">
+                <label translate="true">Tile 5 image</label>
+                <block class="UpturnStudio\Widgets\Block\Adminhtml\Widget\ImageChooser">
+                    <data>
+                        <item name="button" xsi:type="array">
+                            <item name="open" xsi:type="string" translate="true">Select Image...</item>
+                        </item>
+                    </data>
+                </block>
+            </parameter>
+            <parameter name="tile_5_blurb" xsi:type="text" required="false" visible="true" sort_order="170">
+                <label translate="true">Tile 5 text</label>
+            </parameter>
+            <parameter name="more_1_category" xsi:type="block" required="false" visible="true" sort_order="180">
+                <label translate="true">More departments: category 1</label>
+                <block class="UpturnStudio\Widgets\Block\Adminhtml\Widget\CategoryChooser">
+                    <data>
+                        <item name="button" xsi:type="array">
+                            <item name="open" xsi:type="string" translate="true">Select Category...</item>
+                        </item>
+                    </data>
+                </block>
+            </parameter>
+            <parameter name="more_2_category" xsi:type="block" required="false" visible="true" sort_order="190">
+                <label translate="true">More departments: category 2</label>
+                <block class="UpturnStudio\Widgets\Block\Adminhtml\Widget\CategoryChooser">
+                    <data>
+                        <item name="button" xsi:type="array">
+                            <item name="open" xsi:type="string" translate="true">Select Category...</item>
+                        </item>
+                    </data>
+                </block>
+            </parameter>
+            <parameter name="more_3_category" xsi:type="block" required="false" visible="true" sort_order="200">
+                <label translate="true">More departments: category 3</label>
+                <block class="UpturnStudio\Widgets\Block\Adminhtml\Widget\CategoryChooser">
+                    <data>
+                        <item name="button" xsi:type="array">
+                            <item name="open" xsi:type="string" translate="true">Select Category...</item>
+                        </item>
+                    </data>
+                </block>
+            </parameter>
+            <parameter name="more_4_category" xsi:type="block" required="false" visible="true" sort_order="210">
+                <label translate="true">More departments: category 4</label>
+                <block class="UpturnStudio\Widgets\Block\Adminhtml\Widget\CategoryChooser">
+                    <data>
+                        <item name="button" xsi:type="array">
+                            <item name="open" xsi:type="string" translate="true">Select Category...</item>
+                        </item>
+                    </data>
+                </block>
+            </parameter>
+        </parameters>
+        <containers>
+            <container name="ibuys.home.slot.departments">
+                <template name="default" value="default"/>
+            </container>
+        </containers>
+    </widget>
+    <widget id="upturnstudio_home_deals" class="UpturnStudio\Widgets\Block\Widget\Home\Deals">
+        <label translate="true">Homepage: deals</label>
+        <description translate="true">Carousel of products on special in one category</description>
+        <parameters>
+            <parameter name="template" xsi:type="select" required="true" visible="true" sort_order="10">
+                <label translate="true">Template</label>
+                <options>
+                    <option name="default" value="UpturnStudio_Widgets::home/deals.phtml" selected="true">
+                        <label translate="true">Homepage deals</label>
+                    </option>
+                </options>
+            </parameter>
+            <parameter name="title" xsi:type="text" required="true" visible="true" sort_order="20">
+                <label translate="true">Heading</label>
+            </parameter>
+            <parameter name="subtitle" xsi:type="text" required="false" visible="true" sort_order="30">
+                <label translate="true">Text under the heading</label>
+            </parameter>
+            <parameter name="category" xsi:type="block" required="true" visible="true" sort_order="40">
+                <label translate="true">Deal category</label>
+                <description translate="true">Shows its products on special. Hidden when there are none</description>
+                <block class="Magento\Catalog\Block\Adminhtml\Category\Widget\Chooser">
+                    <data>
+                        <item name="button" xsi:type="array">
+                            <item name="open" xsi:type="string" translate="true">Select Category...</item>
+                        </item>
+                    </data>
+                </block>
+            </parameter>
+        </parameters>
+        <containers>
+            <container name="ibuys.home.slot.deals">
+                <template name="default" value="default"/>
+            </container>
+        </containers>
+    </widget>
+    <widget id="upturnstudio_home_feature" class="UpturnStudio\Widgets\Block\Widget\Home\Feature">
+        <label translate="true">Homepage: feature</label>
+        <description translate="true">Dark panel with campaign copy and three products</description>
+        <parameters>
+            <parameter name="template" xsi:type="select" required="true" visible="true" sort_order="10">
+                <label translate="true">Template</label>
+                <options>
+                    <option name="default" value="UpturnStudio_Widgets::home/feature.phtml" selected="true">
+                        <label translate="true">Homepage feature</label>
+                    </option>
+                </options>
+            </parameter>
+            <parameter name="eyebrow" xsi:type="text" required="false" visible="true" sort_order="20">
+                <label translate="true">Small text above the heading</label>
+            </parameter>
+            <parameter name="title" xsi:type="text" required="true" visible="true" sort_order="30">
+                <label translate="true">Heading</label>
+            </parameter>
+            <parameter name="text" xsi:type="text" required="false" visible="true" sort_order="40">
+                <label translate="true">Text</label>
+            </parameter>
+            <parameter name="cta_label" xsi:type="text" required="false" visible="true" sort_order="50">
+                <label translate="true">Button text</label>
+                <description translate="true">Leave empty to hide the button</description>
+            </parameter>
+            <parameter name="category" xsi:type="block" required="true" visible="true" sort_order="60">
+                <label translate="true">Category</label>
+                <description translate="true">Supplies the three products and the button link</description>
+                <block class="Magento\Catalog\Block\Adminhtml\Category\Widget\Chooser">
+                    <data>
+                        <item name="button" xsi:type="array">
+                            <item name="open" xsi:type="string" translate="true">Select Category...</item>
+                        </item>
+                    </data>
+                </block>
+            </parameter>
+        </parameters>
+        <containers>
+            <container name="ibuys.home.slot.feature">
+                <template name="default" value="default"/>
+            </container>
+        </containers>
+    </widget>
+    <widget id="upturnstudio_home_brands" class="UpturnStudio\Widgets\Block\Widget\Home\Brands">
+        <label translate="true">Homepage: brands</label>
+        <description translate="true">Grid of up to nine brands</description>
+        <parameters>
+            <parameter name="template" xsi:type="select" required="true" visible="true" sort_order="10">
+                <label translate="true">Template</label>
+                <options>
+                    <option name="default" value="UpturnStudio_Widgets::home/brands.phtml" selected="true">
+                        <label translate="true">Homepage brands</label>
+                    </option>
+                </options>
+            </parameter>
+            <parameter name="title" xsi:type="text" required="true" visible="true" sort_order="20">
+                <label translate="true">Heading</label>
+            </parameter>
+            <parameter name="brand_1_name" xsi:type="text" required="false" visible="true" sort_order="30">
+                <label translate="true">Brand 1 name</label>
+                <description translate="true">As in the Manufacturer attribute. Empty hides the brand</description>
+            </parameter>
+            <parameter name="brand_1_image" xsi:type="block" required="false" visible="true" sort_order="40">
+                <label translate="true">Brand 1 image</label>
+                <description translate="true">PNG, JPG or WebP, 80px high. Empty: our logo or the name</description>
+                <block class="UpturnStudio\Widgets\Block\Adminhtml\Widget\ImageChooser">
+                    <data>
+                        <item name="button" xsi:type="array">
+                            <item name="open" xsi:type="string" translate="true">Select Image...</item>
+                        </item>
+                    </data>
+                </block>
+            </parameter>
+            <parameter name="brand_2_name" xsi:type="text" required="false" visible="true" sort_order="50">
+                <label translate="true">Brand 2 name</label>
+            </parameter>
+            <parameter name="brand_2_image" xsi:type="block" required="false" visible="true" sort_order="60">
+                <label translate="true">Brand 2 image</label>
+                <block class="UpturnStudio\Widgets\Block\Adminhtml\Widget\ImageChooser">
+                    <data>
+                        <item name="button" xsi:type="array">
+                            <item name="open" xsi:type="string" translate="true">Select Image...</item>
+                        </item>
+                    </data>
+                </block>
+            </parameter>
+            <parameter name="brand_3_name" xsi:type="text" required="false" visible="true" sort_order="70">
+                <label translate="true">Brand 3 name</label>
+            </parameter>
+            <parameter name="brand_3_image" xsi:type="block" required="false" visible="true" sort_order="80">
+                <label translate="true">Brand 3 image</label>
+                <block class="UpturnStudio\Widgets\Block\Adminhtml\Widget\ImageChooser">
+                    <data>
+                        <item name="button" xsi:type="array">
+                            <item name="open" xsi:type="string" translate="true">Select Image...</item>
+                        </item>
+                    </data>
+                </block>
+            </parameter>
+            <parameter name="brand_4_name" xsi:type="text" required="false" visible="true" sort_order="90">
+                <label translate="true">Brand 4 name</label>
+            </parameter>
+            <parameter name="brand_4_image" xsi:type="block" required="false" visible="true" sort_order="100">
+                <label translate="true">Brand 4 image</label>
+                <block class="UpturnStudio\Widgets\Block\Adminhtml\Widget\ImageChooser">
+                    <data>
+                        <item name="button" xsi:type="array">
+                            <item name="open" xsi:type="string" translate="true">Select Image...</item>
+                        </item>
+                    </data>
+                </block>
+            </parameter>
+            <parameter name="brand_5_name" xsi:type="text" required="false" visible="true" sort_order="110">
+                <label translate="true">Brand 5 name</label>
+            </parameter>
+            <parameter name="brand_5_image" xsi:type="block" required="false" visible="true" sort_order="120">
+                <label translate="true">Brand 5 image</label>
+                <block class="UpturnStudio\Widgets\Block\Adminhtml\Widget\ImageChooser">
+                    <data>
+                        <item name="button" xsi:type="array">
+                            <item name="open" xsi:type="string" translate="true">Select Image...</item>
+                        </item>
+                    </data>
+                </block>
+            </parameter>
+            <parameter name="brand_6_name" xsi:type="text" required="false" visible="true" sort_order="130">
+                <label translate="true">Brand 6 name</label>
+            </parameter>
+            <parameter name="brand_6_image" xsi:type="block" required="false" visible="true" sort_order="140">
+                <label translate="true">Brand 6 image</label>
+                <block class="UpturnStudio\Widgets\Block\Adminhtml\Widget\ImageChooser">
+                    <data>
+                        <item name="button" xsi:type="array">
+                            <item name="open" xsi:type="string" translate="true">Select Image...</item>
+                        </item>
+                    </data>
+                </block>
+            </parameter>
+            <parameter name="brand_7_name" xsi:type="text" required="false" visible="true" sort_order="150">
+                <label translate="true">Brand 7 name</label>
+            </parameter>
+            <parameter name="brand_7_image" xsi:type="block" required="false" visible="true" sort_order="160">
+                <label translate="true">Brand 7 image</label>
+                <block class="UpturnStudio\Widgets\Block\Adminhtml\Widget\ImageChooser">
+                    <data>
+                        <item name="button" xsi:type="array">
+                            <item name="open" xsi:type="string" translate="true">Select Image...</item>
+                        </item>
+                    </data>
+                </block>
+            </parameter>
+            <parameter name="brand_8_name" xsi:type="text" required="false" visible="true" sort_order="170">
+                <label translate="true">Brand 8 name</label>
+            </parameter>
+            <parameter name="brand_8_image" xsi:type="block" required="false" visible="true" sort_order="180">
+                <label translate="true">Brand 8 image</label>
+                <block class="UpturnStudio\Widgets\Block\Adminhtml\Widget\ImageChooser">
+                    <data>
+                        <item name="button" xsi:type="array">
+                            <item name="open" xsi:type="string" translate="true">Select Image...</item>
+                        </item>
+                    </data>
+                </block>
+            </parameter>
+            <parameter name="brand_9_name" xsi:type="text" required="false" visible="true" sort_order="190">
+                <label translate="true">Brand 9 name</label>
+            </parameter>
+            <parameter name="brand_9_image" xsi:type="block" required="false" visible="true" sort_order="200">
+                <label translate="true">Brand 9 image</label>
+                <block class="UpturnStudio\Widgets\Block\Adminhtml\Widget\ImageChooser">
+                    <data>
+                        <item name="button" xsi:type="array">
+                            <item name="open" xsi:type="string" translate="true">Select Image...</item>
+                        </item>
+                    </data>
+                </block>
+            </parameter>
+        </parameters>
+        <containers>
+            <container name="ibuys.home.slot.brands">
+                <template name="default" value="default"/>
+            </container>
+        </containers>
+    </widget>
+    <widget id="upturnstudio_home_promos" class="UpturnStudio\Widgets\Block\Widget\Home\Promos">
+        <label translate="true">Homepage: promos</label>
+        <description translate="true">Two cards, each with an image, a short pitch and a button</description>
+        <parameters>
+            <parameter name="template" xsi:type="select" required="true" visible="true" sort_order="10">
+                <label translate="true">Template</label>
+                <options>
+                    <option name="default" value="UpturnStudio_Widgets::home/promos.phtml" selected="true">
+                        <label translate="true">Homepage promos</label>
+                    </option>
+                </options>
+            </parameter>
+            <parameter name="card_1_title" xsi:type="text" required="false" visible="true" sort_order="20">
+                <label translate="true">Card 1 heading</label>
+                <description translate="true">Leave empty to hide the card</description>
+            </parameter>
+            <parameter name="card_1_text" xsi:type="text" required="false" visible="true" sort_order="30">
+                <label translate="true">Card 1 text</label>
+            </parameter>
+            <parameter name="card_1_cta_label" xsi:type="text" required="false" visible="true" sort_order="40">
+                <label translate="true">Card 1 button text</label>
+                <description translate="true">Leave empty to hide the button</description>
+            </parameter>
+            <parameter name="card_1_category" xsi:type="block" required="false" visible="true" sort_order="50">
+                <label translate="true">Card 1 category</label>
+                <description translate="true">A card without a category is hidden</description>
+                <block class="UpturnStudio\Widgets\Block\Adminhtml\Widget\CategoryChooser">
+                    <data>
+                        <item name="button" xsi:type="array">
+                            <item name="open" xsi:type="string" translate="true">Select Category...</item>
+                        </item>
+                    </data>
+                </block>
+            </parameter>
+            <parameter name="card_1_image" xsi:type="block" required="false" visible="true" sort_order="60">
+                <label translate="true">Card 1 image</label>
+                <description translate="true">WebP, about 260px wide, under 30 KB</description>
+                <block class="UpturnStudio\Widgets\Block\Adminhtml\Widget\ImageChooser">
+                    <data>
+                        <item name="button" xsi:type="array">
+                            <item name="open" xsi:type="string" translate="true">Select Image...</item>
+                        </item>
+                    </data>
+                </block>
+            </parameter>
+            <parameter name="card_2_title" xsi:type="text" required="false" visible="true" sort_order="70">
+                <label translate="true">Card 2 heading</label>
+            </parameter>
+            <parameter name="card_2_text" xsi:type="text" required="false" visible="true" sort_order="80">
+                <label translate="true">Card 2 text</label>
+            </parameter>
+            <parameter name="card_2_cta_label" xsi:type="text" required="false" visible="true" sort_order="90">
+                <label translate="true">Card 2 button text</label>
+            </parameter>
+            <parameter name="card_2_category" xsi:type="block" required="false" visible="true" sort_order="100">
+                <label translate="true">Card 2 category</label>
+                <block class="UpturnStudio\Widgets\Block\Adminhtml\Widget\CategoryChooser">
+                    <data>
+                        <item name="button" xsi:type="array">
+                            <item name="open" xsi:type="string" translate="true">Select Category...</item>
+                        </item>
+                    </data>
+                </block>
+            </parameter>
+            <parameter name="card_2_image" xsi:type="block" required="false" visible="true" sort_order="110">
+                <label translate="true">Card 2 image</label>
+                <block class="UpturnStudio\Widgets\Block\Adminhtml\Widget\ImageChooser">
+                    <data>
+                        <item name="button" xsi:type="array">
+                            <item name="open" xsi:type="string" translate="true">Select Image...</item>
+                        </item>
+                    </data>
+                </block>
+            </parameter>
+        </parameters>
+        <containers>
+            <container name="ibuys.home.slot.promos">
+                <template name="default" value="default"/>
+            </container>
+        </containers>
+    </widget>
+</widgets>
